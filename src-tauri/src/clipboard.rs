@@ -588,14 +588,23 @@ fn should_send_auto_submit(auto_submit: bool, paste_method: PasteMethod) -> bool
     auto_submit && paste_method != PasteMethod::None
 }
 
+fn ensure_single_trailing_space(text: String) -> String {
+    if text.is_empty() || text.ends_with(char::is_whitespace) {
+        text
+    } else {
+        format!("{} ", text)
+    }
+}
+
 pub fn paste(text: String, app_handle: AppHandle) -> Result<(), String> {
     let settings = get_settings(&app_handle);
     let paste_method = settings.paste_method;
     let paste_delay_ms = settings.paste_delay_ms;
 
-    // Append trailing space if setting is enabled
+    // Keep a sentence boundary ready for the next transcription without
+    // creating double spaces when the model or formatter already supplied one.
     let text = if settings.append_trailing_space {
-        format!("{} ", text)
+        ensure_single_trailing_space(text)
     } else {
         text
     };
@@ -683,5 +692,26 @@ mod tests {
         assert!(should_send_auto_submit(true, PasteMethod::Direct));
         assert!(should_send_auto_submit(true, PasteMethod::CtrlShiftV));
         assert!(should_send_auto_submit(true, PasteMethod::ShiftInsert));
+    }
+
+    #[test]
+    fn trailing_space_adds_space_when_missing() {
+        assert_eq!(
+            ensure_single_trailing_space("This is a sentence.".to_string()),
+            "This is a sentence. "
+        );
+    }
+
+    #[test]
+    fn trailing_space_does_not_add_duplicate_space() {
+        assert_eq!(
+            ensure_single_trailing_space("This is a sentence. ".to_string()),
+            "This is a sentence. "
+        );
+    }
+
+    #[test]
+    fn trailing_space_preserves_empty_text() {
+        assert_eq!(ensure_single_trailing_space(String::new()), "");
     }
 }

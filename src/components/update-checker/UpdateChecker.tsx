@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { check } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { listen } from "@tauri-apps/api/event";
+import { ask } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { ProgressBar } from "../shared";
 import { useSettings } from "../../hooks/useSettings";
@@ -101,6 +102,20 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
 
   const installUpdate = async () => {
     if (!updateChecksEnabled) return;
+
+    const proceed = await ask(
+      t("footer.customUpdateWarningMessage"),
+      {
+        title: t("footer.customUpdateWarningTitle"),
+        kind: "warning",
+        okLabel: t("footer.customUpdateProceed"),
+        cancelLabel: t("footer.customUpdateStay"),
+      },
+    );
+
+    if (!proceed) {
+      return;
+    }
 
     const portable = await commands.isPortable();
     if (portable) {
@@ -201,7 +216,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
                 {t("common.close")}
               </button>
               <button
-                className="px-3 py-1.5 text-sm rounded bg-logo-primary text-white hover:bg-logo-primary/80 transition-colors"
+                className="px-3 py-1.5 text-sm rounded bg-text text-bg hover:bg-text/80 transition-colors"
                 onClick={() => {
                   openUrl("https://github.com/cjpais/Handy/releases/latest");
                   setShowPortableUpdateDialog(false);
@@ -220,7 +235,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
             disabled={isUpdateDisabled}
             className={`transition-colors disabled:opacity-50 tabular-nums ${
               updateAvailable
-                ? "text-logo-primary hover:text-logo-primary/80 font-medium"
+                ? "text-text hover:text-text/80 font-medium"
                 : "text-text/60 hover:text-text/80"
             }`}
           >

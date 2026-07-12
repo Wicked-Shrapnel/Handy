@@ -270,6 +270,20 @@ pub enum TypingTool {
     Xdotool,
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum NumberSelectorMode {
+    Off,
+    Digits,
+    Words,
+}
+
+impl Default for NumberSelectorMode {
+    fn default() -> Self {
+        NumberSelectorMode::Off
+    }
+}
+
 impl Default for TypingTool {
     fn default() -> Self {
         TypingTool::Auto
@@ -407,6 +421,12 @@ pub struct AppSettings {
     pub mute_while_recording: bool,
     #[serde(default)]
     pub append_trailing_space: bool,
+    #[serde(default)]
+    pub number_word_selector: bool,
+    #[serde(default)]
+    pub number_selector_mode: NumberSelectorMode,
+    #[serde(default)]
+    pub continuation_mode: bool,
     #[serde(default = "default_app_language")]
     pub app_language: String,
     #[serde(default)]
@@ -803,6 +823,9 @@ pub fn get_default_settings() -> AppSettings {
         post_process_selected_prompt_id: None,
         mute_while_recording: false,
         append_trailing_space: false,
+        number_word_selector: false,
+        number_selector_mode: NumberSelectorMode::default(),
+        continuation_mode: false,
         app_language: default_app_language(),
         experimental_enabled: false,
         lazy_stream_close: false,

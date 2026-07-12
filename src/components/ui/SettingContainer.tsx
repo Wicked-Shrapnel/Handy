@@ -10,6 +10,7 @@ interface SettingContainerProps {
   layout?: "horizontal" | "stacked";
   disabled?: boolean;
   tooltipPosition?: "top" | "bottom";
+  badgeText?: string;
 }
 
 export const SettingContainer: React.FC<SettingContainerProps> = ({
@@ -21,6 +22,7 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
   layout = "horizontal",
   disabled = false,
   tooltipPosition = "top",
+  badgeText,
 }) => {
   const [showTooltip, setShowTooltip] = useState(false);
   const tooltipRef = useRef<HTMLDivElement>(null);
@@ -61,6 +63,11 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
             >
               {title}
             </h3>
+            {badgeText && (
+              <span className="text-[10px] uppercase tracking-wide border border-mid-gray/50 text-text/70 rounded px-1.5 py-0.5">
+                {badgeText}
+              </span>
+            )}
             <div
               ref={tooltipRef}
               className="relative"
@@ -110,6 +117,11 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
           <h3 className={`text-sm font-medium ${disabled ? "opacity-50" : ""}`}>
             {title}
           </h3>
+          {badgeText && (
+            <span className="inline-block mt-1 text-[10px] uppercase tracking-wide border border-mid-gray/50 text-text/70 rounded px-1.5 py-0.5">
+              {badgeText}
+            </span>
+          )}
           <p className={`text-sm ${disabled ? "opacity-50" : ""}`}>
             {description}
           </p>
@@ -134,6 +146,11 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
             >
               {title}
             </h3>
+            {badgeText && (
+              <span className="text-[10px] uppercase tracking-wide border border-mid-gray/50 text-text/70 rounded px-1.5 py-0.5">
+                {badgeText}
+              </span>
+            )}
             <div
               ref={tooltipRef}
               className="relative"
@@ -184,6 +201,11 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
         <h3 className={`text-sm font-medium ${disabled ? "opacity-50" : ""}`}>
           {title}
         </h3>
+        {badgeText && (
+          <span className="inline-block mt-1 text-[10px] uppercase tracking-wide border border-mid-gray/50 text-text/70 rounded px-1.5 py-0.5">
+            {badgeText}
+          </span>
+        )}
         <p className={`text-sm ${disabled ? "opacity-50" : ""}`}>
           {description}
         </p>

@@ -20,8 +20,8 @@ pub struct RuntimeFlags {
 impl Default for RuntimeFlags {
     fn default() -> Self {
         Self {
-            terminal_formatting:  AtomicBool::new(true),
-            terminal_target:      AtomicBool::new(false),
+            terminal_formatting: AtomicBool::new(true),
+            terminal_target: AtomicBool::new(false),
         }
     }
 }

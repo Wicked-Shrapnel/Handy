@@ -30,8 +30,8 @@ const MACOS_TERMINAL_BUNDLES: &[&str] = &[
     "org.tabby",
     "com.panic.Prompt",
     "com.panic.Prompt-3",
-    "com.codinn.SSH",          // SSH Files
-    "org.gnu.Emacs",           // Emacs eshell / vterm
+    "com.codinn.SSH", // SSH Files
+    "org.gnu.Emacs",  // Emacs eshell / vterm
 ];
 
 /// Win32 window-class names for common Windows terminal emulators.
@@ -59,7 +59,7 @@ const LINUX_TERMINAL_NAMES: &[&str] = &[
     "urxvt",
     "rxvt",
     "terminology",
-    " - st",          // suckless terminal appends " - st"
+    " - st", // suckless terminal appends " - st"
     "xfce4-terminal",
     "mate-terminal",
     "lxterminal",
@@ -96,7 +96,10 @@ pub fn is_terminal_focused() -> bool {
             let matched = MACOS_TERMINAL_BUNDLES
                 .iter()
                 .any(|t| bundle == t.to_lowercase());
-            debug!("[terminal_detect] macOS bundle: {:?} → terminal={}", bundle, matched);
+            debug!(
+                "[terminal_detect] macOS bundle: {:?} → terminal={}",
+                bundle, matched
+            );
             matched
         }
         _ => false,
@@ -105,7 +108,7 @@ pub fn is_terminal_focused() -> bool {
 
 #[cfg(target_os = "windows")]
 pub fn is_terminal_focused() -> bool {
-    use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetClassNameW};
+    use windows::Win32::UI::WindowsAndMessaging::{GetClassNameW, GetForegroundWindow};
 
     unsafe {
         let hwnd = GetForegroundWindow();
@@ -123,7 +126,10 @@ pub fn is_terminal_focused() -> bool {
         let matched = WINDOWS_TERMINAL_CLASSES
             .iter()
             .any(|t| class.contains(&t.to_lowercase()));
-        debug!("[terminal_detect] Windows class: {:?} → terminal={}", class, matched);
+        debug!(
+            "[terminal_detect] Windows class: {:?} → terminal={}",
+            class, matched
+        );
         matched
     }
 }
@@ -138,10 +144,12 @@ pub fn is_terminal_focused() -> bool {
     match result {
         Ok(out) if out.status.success() => {
             let name = String::from_utf8_lossy(&out.stdout).to_lowercase();
-            let matched = LINUX_TERMINAL_NAMES
-                .iter()
-                .any(|t| name.contains(*t));
-            debug!("[terminal_detect] Linux window name: {:?} → terminal={}", name.trim(), matched);
+            let matched = LINUX_TERMINAL_NAMES.iter().any(|t| name.contains(*t));
+            debug!(
+                "[terminal_detect] Linux window name: {:?} → terminal={}",
+                name.trim(),
+                matched
+            );
             matched
         }
         _ => false,
@@ -181,7 +189,10 @@ mod tests {
 
     #[test]
     fn lowercases_and_strips_period() {
-        assert_eq!(format_for_terminal("List the directory."), "list the directory");
+        assert_eq!(
+            format_for_terminal("List the directory."),
+            "list the directory"
+        );
     }
 
     #[test]

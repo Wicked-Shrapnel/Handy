@@ -1062,6 +1062,46 @@ pub fn change_append_trailing_space_setting(app: AppHandle, enabled: bool) -> Re
 
 #[tauri::command]
 #[specta::specta]
+pub fn change_number_word_selector_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.number_word_selector = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_number_selector_mode_setting(app: AppHandle, mode: String) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.number_selector_mode = match mode.as_str() {
+        "off" => settings::NumberSelectorMode::Off,
+        "digits" => settings::NumberSelectorMode::Digits,
+        "words" => settings::NumberSelectorMode::Words,
+        other => {
+            warn!(
+                "Invalid number selector mode '{}', defaulting to off",
+                other
+            );
+            settings::NumberSelectorMode::Off
+        }
+    };
+    settings.number_word_selector =
+        settings.number_selector_mode != settings::NumberSelectorMode::Off;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_continuation_mode_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.continuation_mode = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn change_lazy_stream_close_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
     settings.lazy_stream_close = enabled;

@@ -137,6 +137,12 @@ const settingUpdaters: {
     commands.changeMuteWhileRecordingSetting(value as boolean),
   append_trailing_space: (value) =>
     commands.changeAppendTrailingSpaceSetting(value as boolean),
+  number_word_selector: (value) =>
+    commands.changeNumberWordSelectorSetting(value as boolean),
+  number_selector_mode: (value) =>
+    commands.changeNumberSelectorModeSetting(value as string),
+  continuation_mode: (value) =>
+    commands.changeContinuationModeSetting(value as boolean),
   log_level: (value) => commands.setLogLevel(value as any),
   app_language: (value) => commands.changeAppLanguageSetting(value as string),
   experimental_enabled: (value) =>

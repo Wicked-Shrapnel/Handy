@@ -554,7 +554,11 @@
     "checkForUpdates": "Check for updates",
     "portableUpdateTitle": "Manual update required",
     "portableUpdateMessage": "Portable installs cannot be updated automatically. To update: download the latest NSIS installer from GitHub Releases, install it to the same folder, then copy your Data/ folder (settings, models, recordings) from the old version to the new one.",
-    "portableUpdateButton": "Open GitHub Releases"
+    "portableUpdateButton": "Open GitHub Releases",
+    "customUpdateWarningTitle": "Custom Build Warning",
+    "customUpdateWarningMessage": "You are using a custom version of Handy. Installing this update will replace it with the official main version and remove the custom behavior from this install. Do you want to continue?",
+    "customUpdateProceed": "Yes, update",
+    "customUpdateStay": "No, stay custom"
   },
   "common": {
     "loading": "Loading...",

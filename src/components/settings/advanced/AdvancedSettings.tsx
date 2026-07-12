@@ -12,6 +12,8 @@ import { ClipboardHandlingSetting } from "../ClipboardHandling";
 import { AutoSubmit } from "../AutoSubmit";
 import { PostProcessingToggle } from "../PostProcessingToggle";
 import { AppendTrailingSpace } from "../AppendTrailingSpace";
+import { NumberWordSelector } from "../NumberWordSelector";
+import { ContinuationMode } from "../ContinuationMode";
 import { HistoryLimit } from "../HistoryLimit";
 import { RecordingRetentionPeriodSelector } from "../RecordingRetentionPeriod";
 import { ExperimentalToggle } from "../ExperimentalToggle";
@@ -45,6 +47,16 @@ export const AdvancedSettings: React.FC = () => {
       <SettingsGroup title={t("settings.advanced.groups.transcription")}>
         <CustomWords descriptionMode="tooltip" grouped />
         <AppendTrailingSpace descriptionMode="tooltip" grouped={true} />
+        <NumberWordSelector
+          descriptionMode="tooltip"
+          grouped={true}
+          experimentalDisabled={!experimentalEnabled}
+        />
+        <ContinuationMode
+          descriptionMode="tooltip"
+          grouped={true}
+          experimentalDisabled={!experimentalEnabled}
+        />
       </SettingsGroup>
 
       <SettingsGroup title={t("settings.advanced.groups.history")}>

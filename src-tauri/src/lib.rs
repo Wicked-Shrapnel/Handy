@@ -1,6 +1,5 @@
 mod actions;
 mod app_state;
-mod terminal_detect;
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 mod apple_intelligence;
 mod audio_feedback;
@@ -8,15 +7,18 @@ pub mod audio_toolkit;
 pub mod cli;
 mod clipboard;
 mod commands;
+mod continuation_formatter;
 mod helpers;
 mod input;
 mod llm_client;
 mod managers;
+mod number_word_selector;
 mod overlay;
 pub mod portable;
 mod settings;
 mod shortcut;
 mod signal_handle;
+mod terminal_detect;
 mod transcription_coordinator;
 mod tray;
 mod tray_i18n;
@@ -366,6 +368,9 @@ pub fn run(cli_args: CliArgs) {
             shortcut::resume_binding,
             shortcut::change_mute_while_recording_setting,
             shortcut::change_append_trailing_space_setting,
+            shortcut::change_number_word_selector_setting,
+            shortcut::change_number_selector_mode_setting,
+            shortcut::change_continuation_mode_setting,
             shortcut::change_lazy_stream_close_setting,
             shortcut::change_app_language_setting,
             shortcut::change_update_checks_setting,

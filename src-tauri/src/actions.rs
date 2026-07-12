@@ -404,9 +404,7 @@ impl ShortcutAction for TranscribeAction {
 
         let binding_id = binding_id.to_string();
         let is_terminal = crate::terminal_detect::is_terminal_focused();
-        if let Some(flags) =
-            app.try_state::<std::sync::Arc<crate::app_state::RuntimeFlags>>()
-        {
+        if let Some(flags) = app.try_state::<std::sync::Arc<crate::app_state::RuntimeFlags>>() {
             flags.set_terminal_target(is_terminal);
         }
         change_tray_icon(app, TrayIconState::Recording);
@@ -626,7 +624,42 @@ impl ShortcutAction for TranscribeAction {
                                     .unwrap_or(false)
                                     || crate::terminal_detect::is_terminal_focused();
 
-                                let final_text = if terminal_fmt && terminal_target {
+                                let settings = get_settings(&ah);
+                                let number_selector_mode = if !settings.experimental_enabled {
+                                    crate::settings::NumberSelectorMode::Off
+                                } else if settings.number_selector_mode
+                                    == crate::settings::NumberSelectorMode::Off
+                                    && settings.number_word_selector
+                                {
+                                    crate::settings::NumberSelectorMode::Digits
+                                } else {
+                                    settings.number_selector_mode
+                                };
+                                let final_text = if number_selector_mode
+                                    != crate::settings::NumberSelectorMode::Off
+                                    && crate::number_word_selector::looks_like_number_selector(
+                                        &processed.final_text,
+                                    ) {
+                                    match number_selector_mode {
+                                        crate::settings::NumberSelectorMode::Digits => {
+                                            crate::number_word_selector::format_number_selector(
+                                                &processed.final_text,
+                                            )
+                                        }
+                                        crate::settings::NumberSelectorMode::Words => {
+                                            crate::number_word_selector::format_number_selector_words(
+                                                &processed.final_text,
+                                            )
+                                        }
+                                        crate::settings::NumberSelectorMode::Off => processed.final_text,
+                                    }
+                                } else if settings.experimental_enabled
+                                    && settings.continuation_mode
+                                {
+                                    crate::continuation_formatter::format_continuation_text(
+                                        &processed.final_text,
+                                    )
+                                } else if terminal_fmt && terminal_target {
                                     crate::terminal_detect::format_for_terminal(
                                         &processed.final_text,
                                     )

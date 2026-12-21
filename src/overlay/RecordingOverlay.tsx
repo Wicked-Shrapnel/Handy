@@ -23,6 +23,7 @@ type OverlayState =
   | "processing"
   | "notice"
   | "live_notice";
+type TranscriptionRoute = "remote" | "local";
 
 const isNoticeState = (state: OverlayState) =>
   state === "notice" || state === "live_notice";
@@ -69,6 +70,7 @@ const RecordingOverlay: React.FC = () => {
   });
   const [phase, setPhase] = useState<StreamPhase>("listening");
   const [workKind, setWorkKind] = useState<StreamWorkKind>("transcribing");
+  const [transcriptionRoute, setTranscriptionRoute] = useState<TranscriptionRoute>("local");
   const [elapsed, setElapsed] = useState(0);
   // Bumped on each new streaming session so the Live card remounts fresh (replays
   // the pop-in, and never animates in from the previous panel's open size).
@@ -97,6 +99,12 @@ const RecordingOverlay: React.FC = () => {
       const unlistenNotice = await listen<Notice>("overlay-notice", (event) => {
         clearTimeout(fadeTimerRef.current);
         setNotice(event.payload);
+      });
+
+      const unlistenRoute = await listen<string>("transcription-route", (event) => {
+        if (event.payload === "remote" || event.payload === "local") {
+          setTranscriptionRoute(event.payload);
+        }
       });
 
       const unlistenShow = await listen("show-overlay", async (event) => {
@@ -205,6 +213,7 @@ const RecordingOverlay: React.FC = () => {
 
       return () => {
         unlistenNotice();
+        unlistenRoute();
         unlistenShow();
         unlistenHide();
         unlistenReady();
@@ -315,7 +324,11 @@ const RecordingOverlay: React.FC = () => {
   const listeningRow = (showTimer: boolean, showCancel: boolean) => (
     <div className="sbase">
       <div className="sbase-l">
-        <span className={`sdot ${captureReady ? "ready" : "arming"}`} />
+        <span
+          className={`sdot ${captureReady ? "ready" : "arming"} ${
+            transcriptionRoute === "remote" ? "remote" : ""
+          }`}
+        />
       </div>
       {waveform}
       <div className="sbase-r">
@@ -330,7 +343,16 @@ const RecordingOverlay: React.FC = () => {
   const workingRow = (label: string, showCancel: boolean) => (
     <div className="sbase">
       <div className="sbase-l">
-        <span className="sspinner" />
+        {transcriptionRoute === "remote" ? (
+          <svg className="sserver" viewBox="0 0 16 16" aria-label="server">
+            <rect x="2" y="2" width="12" height="4" rx="1" />
+            <rect x="2" y="10" width="12" height="4" rx="1" />
+            <circle cx="4.5" cy="4" r="0.8" />
+            <circle cx="4.5" cy="12" r="0.8" />
+          </svg>
+        ) : (
+          <span className="sspinner" />
+        )}
       </div>
       <span className="swork-label">{label}</span>
       <div className="sbase-r">{showCancel && cancelBtn}</div>

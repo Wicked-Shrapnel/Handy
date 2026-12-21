@@ -5,6 +5,8 @@ import { SettingContainer } from "../ui/SettingContainer";
 import { Input } from "../ui/Input";
 import { Slider } from "../ui/Slider";
 import { useSettings } from "../../hooks/useSettings";
+import { Button } from "../ui/Button";
+import { commands } from "../../bindings";
 
 interface RemoteTranscriptionProps {
   descriptionMode?: "inline" | "tooltip";
@@ -24,6 +26,10 @@ export const RemoteTranscription: React.FC<RemoteTranscriptionProps> =
       getSetting("remote_transcription_busy_timeout_ms") ?? 2000;
     const [localUrl, setLocalUrl] = useState(url);
     const [localApiKey, setLocalApiKey] = useState(apiKey);
+    const [serverCheck, setServerCheck] = useState<
+      { kind: "success" | "error"; message: string } | undefined
+    >();
+    const [checkingServer, setCheckingServer] = useState(false);
 
     useEffect(() => {
       setLocalUrl(url);
@@ -69,6 +75,55 @@ export const RemoteTranscription: React.FC<RemoteTranscriptionProps> =
             />
           </SettingContainer>
         )}
+        <SettingContainer
+            title="Test server connection"
+            description="Checks the saved server address and API key without recording audio."
+            descriptionMode={descriptionMode}
+            grouped={grouped}
+            layout="stacked"
+          >
+            <div className="flex flex-col items-start gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="primary-soft"
+                disabled={checkingServer || !localUrl.trim()}
+                onClick={async () => {
+                  setCheckingServer(true);
+                  setServerCheck(undefined);
+                  try {
+                    const result = await commands.checkRemoteTranscriptionServer();
+                    if (result.status === "ok") {
+                      setServerCheck({ kind: "success", message: result.data });
+                    } else {
+                      setServerCheck({ kind: "error", message: String(result.error) });
+                    }
+                  } catch (error) {
+                    setServerCheck({
+                      kind: "error",
+                      message: error instanceof Error ? error.message : String(error),
+                    });
+                  } finally {
+                    setCheckingServer(false);
+                  }
+                }}
+              >
+                {checkingServer ? "Checking…" : "Test"}
+              </Button>
+              <p className="text-xs text-text-muted">
+                Address: {localUrl.trim() || "not configured"}
+              </p>
+              {serverCheck && (
+                <p
+                  className={`text-xs ${
+                    serverCheck.kind === "success" ? "text-green-600" : "text-red-500"
+                  }`}
+                >
+                  {serverCheck.message}
+                </p>
+              )}
+            </div>
+        </SettingContainer>
         {enabled && (
           <SettingContainer
             title={t("settings.remoteTranscription.apiKey.title")}

@@ -407,6 +407,14 @@ async changeRemoteTranscriptionApiKeySetting(apiKey: string) : Promise<Result<nu
     else return { status: "error", error: e  as any };
 }
 },
+async checkRemoteTranscriptionServer() : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("check_remote_transcription_server") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async changeRemoteTranscriptionFallbackSetting(enabled: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_remote_transcription_fallback_setting", { enabled }) };

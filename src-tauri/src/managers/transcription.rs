@@ -1232,7 +1232,10 @@ impl TranscriptionManager {
                     "server busy: no answer within {}ms at recording start",
                     settings.remote_transcription_busy_timeout_ms
                 )),
-                _ => self.transcribe_remote_with_deadline(&audio, &settings, can_fall_back),
+                _ => {
+                    self.emit_transcription_route("remote");
+                    self.transcribe_remote_with_deadline(&audio, &settings, can_fall_back)
+                }
             };
             match result {
                 Ok(text) => {
@@ -1262,11 +1265,14 @@ impl TranscriptionManager {
                         "Remote transcription failed ({}); falling back to local model '{}'",
                         e, settings.selected_model
                     );
+                    self.emit_transcription_route("local");
                     // The wait below picks up this load like any other.
                     self.initiate_local_model_load(false);
                 }
             }
         }
+
+        self.emit_transcription_route("local");
 
         let outcome = match live {
             Some(outcome) => outcome,
@@ -1309,6 +1315,10 @@ impl TranscriptionManager {
             text: final_result,
             language: Some(language),
         })
+    }
+
+    fn emit_transcription_route(&self, route: &str) {
+        let _ = self.app_handle.emit("transcription-route", route);
     }
 
     /// Decode a whole clip with the loaded model, loading it first if a load
@@ -1932,6 +1942,71 @@ fn send_remote_request(req: RemoteRequest) -> Result<(reqwest::StatusCode, Strin
     })
     .join()
     .map_err(|_| anyhow::anyhow!("Remote transcription thread panicked"))?
+}
+
+/// Check that the configured remote endpoint is reachable and accepts the
+/// configured API key using the same transcription route as real recordings.
+pub fn check_remote_server(settings: &AppSettings) -> Result<String> {
+    let base_url = settings
+        .remote_transcription_url
+        .trim()
+        .trim_end_matches('/');
+    if base_url.is_empty() {
+        return Err(anyhow::anyhow!("No transcription server URL configured."));
+    }
+
+    let url = format!("{}/audio/transcriptions", base_url);
+    let api_key = settings.remote_transcription_api_key.trim().to_string();
+    let wav = encode_wav(&[0.0; REMOTE_PROBE_AUDIO_SAMPLES])?;
+    thread::spawn(move || {
+        tauri::async_runtime::block_on(async move {
+            let client = reqwest::Client::builder()
+                .timeout(Duration::from_secs(8))
+                .connect_timeout(REMOTE_PROBE_TIMEOUT)
+                .build()?;
+            let form = reqwest::multipart::Form::new()
+                .part(
+                    "file",
+                    reqwest::multipart::Part::bytes(wav)
+                        .file_name("handy-server-check.wav")
+                        .mime_str("audio/wav")?,
+                )
+                .text("model", "whisper-1")
+                .text("response_format", "json");
+            let mut request = client.post(&url).multipart(form);
+            if !api_key.is_empty() {
+                request = request.bearer_auth(api_key);
+            }
+            let response = request.send().await.map_err(|error| {
+                anyhow::anyhow!("Could not reach {}: {}", url, error)
+            })?;
+            let status = response.status();
+            let body = response.text().await.unwrap_or_default();
+            if status.is_success() {
+                Ok(format!("Server reachable and API key accepted ({})", status))
+            } else if status == reqwest::StatusCode::UNAUTHORIZED
+                || status == reqwest::StatusCode::FORBIDDEN
+            {
+                Err(anyhow::anyhow!(
+                    "Server reached, but the API key was rejected ({})",
+                    status
+                ))
+            } else {
+                Err(anyhow::anyhow!(
+                    "Server reached {} but returned {}{}",
+                    url,
+                    status,
+                    if body.trim().is_empty() {
+                        String::new()
+                    } else {
+                        format!(": {}", body.trim())
+                    }
+                ))
+            }
+        })
+    })
+    .join()
+    .map_err(|_| anyhow::anyhow!("Remote server check thread panicked"))?
 }
 
 /// Send a short silent clip and see whether the server answers within

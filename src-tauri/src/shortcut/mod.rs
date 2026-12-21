@@ -1442,6 +1442,13 @@ pub fn change_remote_transcription_api_key_setting(
 
 #[tauri::command]
 #[specta::specta]
+pub fn check_remote_transcription_server(app: AppHandle) -> Result<String, String> {
+    let settings = settings::get_settings(&app);
+    crate::managers::transcription::check_remote_server(&settings).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn change_remote_transcription_fallback_setting(
     app: AppHandle,
     enabled: bool,
